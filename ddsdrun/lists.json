@@ -1,6 +1,6 @@
 {
   "items": [
-    ["https://www.iiif.ku-orcas.kansai-u.ac.jp/hakuen_yinpu", "repolist", "www.iiif.ku-orcas.kansai-u.ac.jp-hakuen_yinpu", {
+    ["https://www.iiif.ku-orcas.kansai-u.ac.jp/hakuen_yinpu", "drupal", "www.iiif.ku-orcas.kansai-u.ac.jp-hakuen_yinpu", {
       "tags": ["iiif"]
     }]
   ],

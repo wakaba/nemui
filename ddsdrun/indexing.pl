@@ -68,6 +68,7 @@ sub pull_remote_index ($$;%) {
       $root_url,
       '--name', $esite_name,
       ($args{single} ? '--single-file' : ()),
+      ($args{repolist} ? '--repolist' : ()),
     )->catch (sub { })->then (sub {
       return unless $args{single};
       return ddsd (
@@ -607,6 +608,8 @@ sub run ($$$$$$$) {
   return Promise->resolve->then (sub {
     return pull_remote_index ($site_name, $root_url, single => {
       dcatus => 1,
+    }->{$site_type}, repolist => {
+      drupal => 1,
     }->{$site_type});
   })->then (sub {
     return process_remote_index ($site_type, $site_name, $root_url, $opts,
