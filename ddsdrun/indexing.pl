@@ -394,7 +394,7 @@ sub add_to_local_index ($$$$$$$$$) {
   });
 } # add_to_local_index
 
-sub process_remote_index ($$$$$$$;&) {
+sub process_remote_index ($$$$$$$;%) {
   my ($site_type, $site_name, $root_url, $opts, $states_sets, $need_stop, $p_list, %args) = @_;
   my $esite_name = escape $site_name;
   my $base_path = $DataRootPath;
