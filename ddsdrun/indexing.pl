@@ -394,8 +394,8 @@ sub add_to_local_index ($$$$$$$$$) {
   });
 } # add_to_local_index
 
-sub process_remote_index ($$$$$$$) {
-  my ($site_type, $site_name, $root_url, $opts, $states_sets, $need_stop, $p_list) = @_;
+sub process_remote_index ($$$$$$$;&) {
+  my ($site_type, $site_name, $root_url, $opts, $states_sets, $need_stop, $p_list, %args) = @_;
   my $esite_name = escape $site_name;
   my $base_path = $DataRootPath;
   my $path = $base_path->child
@@ -418,14 +418,7 @@ sub process_remote_index ($$$$$$$) {
           [$_, (Web::URL->parse_string ("dataset/$_", $base_url) // die "Bad URL |dataset/$_| in <$root_url>")->stringify];
         } @$results];
       }
-    } elsif ($site_type eq 'packref') {
-      if (defined $json and ref $json eq 'ARRAY') {
-        my $base_url = Web::URL->parse_string ($opts->{base_url} // $root_url);
-        $results = [map {
-          [$_, (Web::URL->parse_string ($_, $base_url) // die "Bad URL |$_| in <$root_url>")->stringify];
-        } @$json];
-      }
-    } elsif ($site_type eq 'repolist') {
+    } elsif ($site_type eq 'packref' or $args{repolist}) {
       if (defined $json and ref $json eq 'ARRAY') {
         my $base_url = Web::URL->parse_string ($opts->{base_url} // $root_url);
         $results = [map {
@@ -613,7 +606,10 @@ sub run ($$$$$$$) {
     }->{$site_type});
   })->then (sub {
     return process_remote_index ($site_type, $site_name, $root_url, $opts,
-                                 $states_sets, $need_stop, $p_list);
+                                 $states_sets, $need_stop, $p_list,
+                                 repolist => {
+                                   drupal => 1,
+                                 }->{$site_type});
   });
 } # run
 
