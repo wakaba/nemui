@@ -2,12 +2,12 @@
   "items": [
     ["https://www.iiif.ku-orcas.kansai-u.ac.jp/hakuen_yinpu", "repolist", "www.iiif.ku-orcas.kansai-u.ac.jp-hakuen_yinpu", {
       "tags": ["iiif"]
-    }],
-    ["https://dataset.address-br.digital.go.jp/api/feed/dcat-us/1.1.json", "dcatus", "dataset.address-br.digital.go.jp", {
-      "tags": ["abr"]
     }]
   ],
   "XXX": [ 
+    ["https://dataset.address-br.digital.go.jp/api/feed/dcat-us/1.1.json", "dcatus", "dataset.address-br.digital.go.jp", {
+      "tags": ["abr"]
+    }],
     ["https://raw.githubusercontent.com/geocol/ddsd-data/master/packref/legal/packref.json", "packref", "legal", {
       "tags": ["legal"]
     }],
