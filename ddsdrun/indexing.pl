@@ -424,9 +424,14 @@ sub process_remote_index ($$$$$$$) {
           [$_, (Web::URL->parse_string ($_, $base_url) // die "Bad URL |$_| in <$root_url>")->stringify];
         } @$json];
       }
+    } elsif ($site_type eq 'repolist') {
+      if (defined $json and ref $json eq 'ARRAY') {
+        my $base_url = Web::URL->parse_string ($opts->{base_url} // $root_url);
+        $results = [map {
+          [$_, (Web::URL->parse_string ($_, $base_url) // die "Bad URL |$_| in <$root_url>")->stringify];
+        } @$json];
+      }
     } elsif ($site_type eq 'dcatus') {
-      warn "XXX dcatus";
-      warn ref $json;
       if (defined $json and ref $json eq 'HASH' and
           defined $json->{dataset} and ref $json->{dataset} eq 'ARRAY') {
         my $base_url = Web::URL->parse_string ($opts->{base_url} // $root_url);
@@ -553,7 +558,10 @@ sub process_remote_index ($$$$$$$) {
                   $key,
                   "local/tmp/$key.mirrorzip.zip",
                   '--json',
-                ) : do { $states_sets->{fragmented} = 1; {json => undef} },
+                )->catch (sub {
+                  warn "indexing: mirrorzip export failed: |$_[0]|";
+                  return {json => undef};
+                }) : do { $states_sets->{fragmented} = 1; {json => undef} },
               ]);
             });
           })->then (sub {
@@ -577,7 +585,7 @@ sub process_remote_index ($$$$$$$) {
         ("snapshots/index.json");
     my $file = Promised::File->new_from_path ($snapshot_index_path);
     my $lock = AbortController->new;
-    return $file->lock_new_file (signal => $lock->signal)->then (sub {
+    return $file->lock_new_file (signal => $lock->signal, timeout => 60)->then (sub {
       return $file->read_byte_string;
     })->then (sub {
       my $json = length $_[0] ? json_bytes2perl $_[0] : {};
@@ -587,6 +595,9 @@ sub process_remote_index ($$$$$$$) {
       $json->{$site_type}->{$esite_name}->{esite_name} = $esite_name;
       $json->{$site_type}->{$esite_name}->{site_opts} = $opts;
       return $file->write_byte_string (perl2json_bytes_for_record $json);
+    })->finally (sub {
+      $lock->abort;
+      undef $lock;
     });
   });
 } # process_remote_index
@@ -607,7 +618,11 @@ sub main () {
   return Promise->resolve->then (sub {
     my $root_url = "https://raw.githubusercontent.com/wakaba/nemui/ddsdrun/ddsdrun/packref.json";
     if ($ENV{LIVE}) {
-      $root_url = "https://raw.githubusercontent.com/geocol/ddsd-data/master/indexing/packref.json";
+      if ($ENV{LIVE} eq 'jp') {
+        $root_url = "https://raw.githubusercontent.com/geocol/ddsd-data/master/indexing/packref-jp.json";
+      } else {
+        $root_url = "https://raw.githubusercontent.com/geocol/ddsd-data/master/indexing/packref.json";
+      }
     }
     return pull_remote_index ("root", $root_url);
   })->then (sub {
@@ -738,7 +753,7 @@ main->to_cv->recv;
 
 =head1 LICENSE
 
-Copyright 2024 Wakaba <wakaba@suikawiki.org>.
+Copyright 2024-2026 Wakaba <wakaba@suikawiki.org>.
 
 This library is free software; you can redistribute it and/or modify
 it under the same terms as Perl itself.
